@@ -1539,8 +1539,15 @@
       const styleProcess = { font: { bold: true }, alignment: { vertical: "center", horizontal: "left" }, border: { top:{style:"thin"}, bottom:{style:"thin"}, left:{style:"thin"}, right:{style:"thin"} } };
       const styleType = { fill: { fgColor: { rgb: "FCE4D6" } }, font: { bold: true }, border: { top:{style:"thin"}, bottom:{style:"thin"}, left:{style:"thin"}, right:{style:"thin"} } };
       const styleData = { alignment: { horizontal: "center" }, border: { top:{style:"thin"}, bottom:{style:"thin"}, left:{style:"thin"}, right:{style:"thin"} } };
-      // Book1.xlsx, OPERATOR: all PPIC Aktual input categories use ARGB FFFBB5F3.
-      const styleActual = { ...styleData, fill: { patternType: "solid", fgColor: { rgb: "FFFBB5F3" } } };
+      // Match the Aktual input cells in Book1.xlsx (OPERATOR).
+      const actualBorder = { style: "thin", color: { rgb: "FFFFFFFF" } };
+      const styleActual = {
+        numFmt: String.raw`_(* #,##0_);_(* \(#,##0\);_(* "-"_);_(@_)`,
+        font: { name: "Arial Narrow", sz: 10, color: { rgb: "FF000000" } },
+        fill: { patternType: "solid", fgColor: { rgb: "FFFBB5F3" } },
+        alignment: { horizontal: "center", vertical: "center" },
+        border: { top: actualBorder, bottom: actualBorder, left: actualBorder, right: actualBorder }
+      };
 
       for (let R = range.s.r; R <= range.e.r; ++R) {
         for (let C = range.s.c; C <= range.e.c; ++C) {
