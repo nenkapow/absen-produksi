@@ -1468,7 +1468,16 @@
       ];
 
       const blacklist = mergers.filter(m => norm(m.src) !== norm(m.dest)).map(m => norm(m.src));
-      const excelProcs = Object.values(procMap).filter(p => !blacklist.includes(norm(p.name)));
+      const ppicOrder = [
+        "Mixing", "Injection", "Stamping Up Down", "Stamping Roll",
+        "Flaming", "Printing", "Conveyor", "Transfer Film", "Sonic",
+        "Pinning", "Assembly", "Crusher"
+      ];
+      const ppicRank = new Map(ppicOrder.map((name, index) => [norm(name), index]));
+      const exportRank = name => ppicRank.get(norm(name)) ?? ppicOrder.length;
+      const excelProcs = Object.values(procMap)
+        .filter(p => !blacklist.includes(norm(p.name)))
+        .sort((a, b) => exportRank(a.name) - exportRank(b.name));
 
       const { data: rawData, error } = await supa.from('daily_rekap').select('*').in('work_date', dates);
       if(error) throw error;
@@ -1485,6 +1494,7 @@
       const rowDates = ["Proses", "Status", ...headerDates];
       wsData.push(rowDates);
       const merges = [ { s: {r:0, c:2}, e: {r:0, c:7} } ]; 
+      const ppicDataRows = new Set();
       let currentRow = 2;
 
       excelProcs.forEach((proc, procIndex) => {
@@ -1514,6 +1524,7 @@
             }
             row.push(val === 0 ? 0 : val);
           });
+          if (ppicRank.has(key)) ppicDataRows.add(currentRow);
           wsData.push(row);
           currentRow++;
         });
@@ -1528,6 +1539,8 @@
       const styleProcess = { font: { bold: true }, alignment: { vertical: "center", horizontal: "left" }, border: { top:{style:"thin"}, bottom:{style:"thin"}, left:{style:"thin"}, right:{style:"thin"} } };
       const styleType = { fill: { fgColor: { rgb: "FCE4D6" } }, font: { bold: true }, border: { top:{style:"thin"}, bottom:{style:"thin"}, left:{style:"thin"}, right:{style:"thin"} } };
       const styleData = { alignment: { horizontal: "center" }, border: { top:{style:"thin"}, bottom:{style:"thin"}, left:{style:"thin"}, right:{style:"thin"} } };
+      // Book1.xlsx, OPERATOR: all PPIC Aktual input categories use ARGB FFFBB5F3.
+      const styleActual = { ...styleData, fill: { patternType: "solid", fgColor: { rgb: "FFFBB5F3" } } };
 
       for (let R = range.s.r; R <= range.e.r; ++R) {
         for (let C = range.s.c; C <= range.e.c; ++C) {
@@ -1537,6 +1550,7 @@
           if (R <= 1 && C >= 2) cellStyle = styleHeader;
           else if (C === 0 && R >= 2) cellStyle = styleProcess;
           else if (C === 1 && R >= 2) cellStyle = styleType;
+          else if (C >= 2 && ppicDataRows.has(R) && ws[cellAddr].t === 'n') cellStyle = styleActual;
           ws[cellAddr].s = cellStyle;
         }
       }
